@@ -118,4 +118,4 @@ The project follows good software engineering practices with a clean separation 
 
 ### A deployment to try
 
-The application runs in a [Hugging Face Space](https://huggingface.co/spaces/avidaldo/cifar-10-fastapi).
+An earlier version of the application runs in a [Hugging Face Space](https://huggingface.co/spaces/avidaldo/cifar-10-fastapi).
