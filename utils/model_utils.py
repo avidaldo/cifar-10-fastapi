@@ -34,6 +34,24 @@ def load_model(model_path):
     return model
 
 
+def predict_probabilities(model, image_tensor):
+    """
+    Calculate the probability that the model gives to each class.
+    
+    Args:
+        model (torch.nn.Module): The trained model
+        image_tensor (torch.Tensor): Processed image tensor
+        
+    Returns:
+        dict: Probability of each class, by its name
+    """
+    with torch.no_grad():
+        outputs = model(image_tensor)
+        probs = F.softmax(outputs, dim=1)[0]
+    
+    return dict(zip(CLASSES, probs.tolist()))
+
+
 def predict_image(model, image_tensor):
     """
     Make a prediction on a processed image tensor.
@@ -45,21 +63,10 @@ def predict_image(model, image_tensor):
     Returns:
         dict: Dictionary containing prediction class and confidence
     """
-    with torch.no_grad():
-        # Get model outputs
-        outputs = model(image_tensor)
-        
-        # Get predicted class index
-        _, predicted = torch.max(outputs, 1)
-        
-        # Calculate softmax probabilities
-        probs = F.softmax(outputs, dim=1)
-        
-    # Get the predicted class and confidence
-    class_idx = predicted.item()
-    confidence = probs[0][class_idx].item()
+    probs = predict_probabilities(model, image_tensor)
+    prediction = max(probs, key=probs.get)
     
     return {
-        "prediction": CLASSES[class_idx],
-        "confidence": round(confidence * 100, 2)
-    } 
+        "prediction": prediction,
+        "confidence": round(probs[prediction] * 100, 2)
+    }
