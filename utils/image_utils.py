@@ -1,5 +1,5 @@
 import torchvision.transforms as transforms
-from PIL import Image
+from PIL import Image, ImageOps
 import io
 import os
 
@@ -32,15 +32,21 @@ def process_image(image_input):
     Returns:
         torch.Tensor: Processed image tensor with batch dimension added
     """
-    # Handle different input types; the model expects three channels, whatever the file has
+    # Handle different input types
     if isinstance(image_input, bytes):
         # Input is bytes
-        image = Image.open(io.BytesIO(image_input)).convert("RGB")
+        image = Image.open(io.BytesIO(image_input))
     elif isinstance(image_input, str) and os.path.isfile(image_input):
         # Input is a file path
-        image = Image.open(image_input).convert("RGB")
+        image = Image.open(image_input)
     else:
         raise ValueError("Input must be image bytes or valid file path")
+    
+    # A phone may save a photo sideways, with a note in the file (its EXIF orientation) on how to turn it
+    image = ImageOps.exif_transpose(image)
+    
+    # The model expects three channels, whatever the file has
+    image = image.convert("RGB")
     
     # Apply transformations
     transform = _get_transform()
