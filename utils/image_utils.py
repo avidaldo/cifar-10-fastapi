@@ -32,13 +32,13 @@ def process_image(image_input):
     Returns:
         torch.Tensor: Processed image tensor with batch dimension added
     """
-    # Handle different input types
+    # Handle different input types; the model expects three channels, whatever the file has
     if isinstance(image_input, bytes):
         # Input is bytes
-        image = Image.open(io.BytesIO(image_input))
+        image = Image.open(io.BytesIO(image_input)).convert("RGB")
     elif isinstance(image_input, str) and os.path.isfile(image_input):
         # Input is a file path
-        image = Image.open(image_input)
+        image = Image.open(image_input).convert("RGB")
     else:
         raise ValueError("Input must be image bytes or valid file path")
     

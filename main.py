@@ -2,11 +2,9 @@ from fastapi import FastAPI, File, UploadFile, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
-import os
-import uvicorn
-import shutil
-import uuid
 from huggingface_hub import hf_hub_download
+import base64
+import uvicorn
 
 # Import the model and utils
 from utils.image_utils import process_image
@@ -15,7 +13,7 @@ from utils.model_utils import predict_image, load_model
 # Create FastAPI app
 app = FastAPI(
     title="CIFAR-10 Image Classifier",
-    description="A simple API for classifying images into CIFAR-10 categories",
+    description="A simple web application for classifying images into CIFAR-10 categories",
     version="1.0.0"
 )
 
@@ -25,12 +23,8 @@ templates = Jinja2Templates(directory="templates")
 # Mount static files directory
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-# Create uploads directory if it doesn't exist
-os.makedirs("static/uploads", exist_ok=True)
-
-# Attempt to download from HF Hub
+# Download the trained weights from the Hugging Face Hub (the first time) and load the model at startup
 MODEL_PATH = hf_hub_download(repo_id="avidaldo/cifar-10-fastapi-model", filename="cifar_net.pth")
-
 model = load_model(MODEL_PATH)
 
 
@@ -43,40 +37,28 @@ model = load_model(MODEL_PATH)
 @app.get("/", response_class=HTMLResponse)
 async def get_form(request: Request):
     """Serve the main page with the upload form"""
-    return templates.TemplateResponse("form.html", {"request": request})
+    return templates.TemplateResponse(request, "form.html")
 
 
 
 @app.post("/predict/")
-async def predict(request: Request, file: UploadFile = File(...)):
+def predict(request: Request, file: UploadFile = File(...)):
     """Process an uploaded image and return the prediction"""
-    # Create a unique filename for the uploaded image
-    file_extension = file.filename.split(".")[-1]
-    unique_filename = f"{uuid.uuid4()}.{file_extension}"
-    file_path = os.path.join("static", "uploads", unique_filename)
-    
-    # Save the uploaded file
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
+    # A plain `def`: FastAPI runs it in another thread, so the server keeps answering while the model works
+    image_bytes = file.file.read()
     
     # Process the image for prediction
-    image_tensor = process_image(file_path)
+    image_tensor = process_image(image_bytes)
     
     # Make prediction
     result = predict_image(model, image_tensor)
     
-    # Add filename and image path to result
+    # Add filename to result
     result["filename"] = file.filename
     
-    # Return the template with the result and image path
-    return templates.TemplateResponse(
-        "form.html", 
-        {
-            "request": request, 
-            "result": result,
-            "image_path": f"/static/uploads/{unique_filename}"
-        }
-    )
+    # The page carries the image itself, as a data: URL, so the server doesn't store what people upload
+    image_url = f"data:{file.content_type};base64,{base64.b64encode(image_bytes).decode()}"
+    return templates.TemplateResponse(request, "form.html", {"result": result, "image_url": image_url})
 
 if __name__ == "__main__":
     # Start the FastAPI application

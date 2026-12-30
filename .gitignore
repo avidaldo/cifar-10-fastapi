@@ -32,10 +32,8 @@ ENV/
 *.swp
 *.swo
 
-# Model checkpoints and data
+# Model weights: the application downloads them from the Hugging Face Hub
 *.pth
-models/*.pth
-# Uncommented directly by refactoring
 
 # Jupyter Notebook
 .ipynb_checkpoints
@@ -62,6 +60,3 @@ coverage.xml
 Thumbs.db
 ehthumbs.db
 Desktop.ini
-
-# Application specific
-uploaded_images/

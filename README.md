@@ -7,23 +7,22 @@ sdk: docker
 pinned: false
 ---
 
-# CIFAR-10 Image Classifier API
+# CIFAR-10 Image Classifier (FastAPI)
 
 A simple FastAPI application for classifying images into CIFAR-10 categories using a PyTorch CNN model.
 
 ## Overview
 
-This project demonstrates how to deploy a machine learning model (specifically a CNN for image classification) as a web API. The application allows users to upload images through a web interface and get predictions from the model.
+This project demonstrates how to deploy a machine learning model (specifically a CNN for image classification) as a web application. It allows users to upload images through a web interface and get predictions from the model.
 
 ## Project Structure
 
 The project follows a clean, simple structure for educational purposes:
 
 ```
-├── main.py               # Main application file with API endpoints
-├── models/               # Model definitions and weights
-│   ├── cnn_model.py      # CNN model architecture
-│   └── cifar_net.pth     # Pre-trained model weights
+├── main.py               # Main application file with the routes
+├── models/               # Model definition
+│   └── cnn_model.py      # CNN model architecture
 ├── templates/            # HTML templates
 │   └── form.html         # Upload form template
 ├── static/               # Static files
@@ -34,7 +33,8 @@ The project follows a clean, simple structure for educational purposes:
 ├── utils/                # Utility functions
 │   ├── image_utils.py    # Image processing utilities
 │   └── model_utils.py    # Model loading and prediction utilities
-└── requirements.txt      # Project dependencies
+├── requirements.txt      # Project dependencies
+└── Dockerfile            # Container that the Hugging Face Space runs
 ```
 
 ## Features
@@ -64,7 +64,7 @@ The project follows a clean, simple structure for educational purposes:
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- Python 3.11 or higher
 - pip (Python package manager)
 
 ### Installation
@@ -88,9 +88,9 @@ Run the application using:
 python main.py
 ```
 
-The application will start and be available at http://localhost:8000
+The first time, it downloads the trained weights from the [Hugging Face Hub](https://huggingface.co/avidaldo/cifar-10-fastapi-model). The application will then be available at http://localhost:8000
 
-### Using the API
+### Using the Application
 
 - Open your browser and go to http://localhost:8000
 - Upload an image using the form
@@ -105,9 +105,9 @@ The project follows good software engineering practices with a clean separation 
 - **HTML (templates/form.html)**: Structure of the web interface
 - **CSS (static/css/style.css)**: Styling of the web interface
 - **JavaScript (static/js/script.js)**: Client-side interactivity (image preview)
-- **Python (main.py)**: Application logic and API endpoints
+- **Python (main.py)**: Application logic and routes
 - **Python (utils/)**: Reusable utility functions
-- **Python (models/)**: Model definition and weights
+- **Python (models/)**: Model definition
 
 ### Implementation Details
 
@@ -116,6 +116,6 @@ The project follows good software engineering practices with a clean separation 
 - **utils/model_utils.py**: Handles model loading and prediction functions.
 - **models/cnn_model.py**: Defines the CNN architecture used for classification.
 
-### URL of a deployment in the cloud to test the application
+### A deployment to try
 
-https://huggingface.co/spaces/avidaldo/cifar-10-fastapi
+The application runs in a [Hugging Face Space](https://huggingface.co/spaces/avidaldo/cifar-10-fastapi).

@@ -1,5 +1,5 @@
-# Use the official Python 3.10 image
-FROM python:3.10-slim
+# Use the official Python 3.13 image
+FROM python:3.13-slim
 
 # 1. Create the user immediately (HF requirement)
 RUN useradd -m -u 1000 user
@@ -14,10 +14,7 @@ WORKDIR $HOME/app
 COPY --chown=user:user requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 4. Create necessary directories INSIDE the correct user path
-RUN mkdir -p models static/uploads
-
-# 5. Copy the rest of the application
+# 4. Copy the rest of the application
 COPY --chown=user:user . $HOME/app
 
 # Command to run the FastApi application
